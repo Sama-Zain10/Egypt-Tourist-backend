@@ -1,26 +1,19 @@
-import { Injectable } from '@nestjs/common';
-import { CreateCommonDto } from './dto/create-common.dto.js';
-import { UpdateCommonDto } from './dto/update-common.dto.js';
+import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { DatabaseService } from '../database/database.service.js';
 
 @Injectable()
 export class CommonService {
-  create(createCommonDto: CreateCommonDto) {
-    return 'This action adds a new common';
-  }
+  constructor(private readonly database: DatabaseService) {}
 
-  findAll() {
-    return `This action returns all common`;
-  }
-
-  findOne(id: number) {
-    return `This action returns a #${id} common`;
-  }
-
-  update(id: number, updateCommonDto: UpdateCommonDto) {
-    return `This action updates a #${id} common`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} common`;
+  async health() {
+    const dbUp = await this.database.ping();
+    if (!dbUp) {
+      throw new ServiceUnavailableException({
+        status: 'error',
+        database: 'down',
+        time: new Date().toISOString(),
+      });
+    }
+    return { status: 'ok', database: 'up', time: new Date().toISOString() };
   }
 }

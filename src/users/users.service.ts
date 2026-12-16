@@ -1,26 +1,26 @@
-import { Injectable } from '@nestjs/common';
-import { CreateUserDto } from './dto/create-user.dto.js';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
+import { User } from './schemas/user.schema.js';
 
 @Injectable()
 export class UsersService {
-  create(createUserDto: CreateUserDto) {
-    return 'This action adds a new user';
+  constructor(@InjectModel(User.name) private readonly users: Model<User>) {}
+
+  async getProfile(id: string) {
+    const user = await this.users.findById(id);
+    if (!user) throw new NotFoundException('User not found');
+    return user;
   }
 
-  findAll() {
-    return `This action returns all users`;
-  }
-
-  findOne(id: number) {
-    return `This action returns a #${id} user`;
-  }
-
-  update(id: number, updateUserDto: UpdateProfileDto) {
-    return `This action updates a #${id} user`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} user`;
+  async updateProfile(id: string, dto: UpdateProfileDto) {
+    const user = await this.users.findByIdAndUpdate(
+      id,
+      { $set: dto },
+      { new: true, runValidators: true },
+    );
+    if (!user) throw new NotFoundException('User not found');
+    return user;
   }
 }
