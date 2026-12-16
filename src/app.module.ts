@@ -1,9 +1,12 @@
+
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { createObserveModule } from '@nestjs/observe';
+
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+
 import { UsersModule } from './users/users.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { PlacesModule } from './places/places.module.js';
@@ -27,24 +30,22 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
   imports: [
-    // Distributed tracing, auto-correlated logs, request/job metrics, error
-    // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com,
-    // then run `npx @nestjs/observe link` to write your key pair into .env.
     ObserveModule.forRoot({
       appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',
       appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
       serviceId: 'tourism-backend',
     }),
 
-    // reads .env and makes ConfigService available everywhere
     ConfigModule.forRoot({
-        isGlobal: true,
-        envFilePath: 'config/dev.env',
-      }),
-    // MongoDB connection (MONGODB_URI from .env)
+      isGlobal: true,
+      envFilePath: 'config/dev.env',
+    }),
+
     MongooseModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (c: ConfigService) => ({ uri: c.getOrThrow<string>('MONGODB_URI') }),
+      useFactory: (config: ConfigService) => ({
+        uri: config.getOrThrow<string>('MONGODB_URI'),
+      }),
     }),
 
     UsersModule,
@@ -64,7 +65,6 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     VerificationModule,
     AuditLogsModule,
     CommonModule,
-    ConfigModule,
     DatabaseModule,
   ],
   controllers: [AppController],
