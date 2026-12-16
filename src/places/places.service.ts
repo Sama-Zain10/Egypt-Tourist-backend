@@ -1,26 +1,95 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { isValidObjectId, Model } from 'mongoose';
+
+import { Place } from './schemas/place.schema.js';
 import { CreatePlaceDto } from './dto/create-place.dto.js';
 import { UpdatePlaceDto } from './dto/update-place.dto.js';
 
 @Injectable()
 export class PlacesService {
-  create(createPlaceDto: CreatePlaceDto) {
-    return 'This action adds a new place';
+  constructor(
+    @InjectModel(Place.name)
+    private readonly placesModel: Model<Place>,
+  ) {}
+
+  async create(dto: CreatePlaceDto) {
+    try {
+      const place = await this.placesModel.create(dto);
+      return place;
+    } catch (error: any) {
+      if (error?.code === 11000) {
+        throw new ConflictException('Place slug already exists');
+      }
+      throw error;
+    }
   }
 
-  findAll() {
-    return `This action returns all places`;
+  async findAll() {
+    return this.placesModel
+      .find()
+      .sort({ sortOrder: 1, createdAt: -1 })
+      .exec();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} place`;
+  async findOne(id: string) {
+    this.validateId(id);
+
+    const place = await this.placesModel.findById(id).exec();
+
+    if (!place) {
+      throw new NotFoundException('Place not found');
+    }
+
+    return place;
   }
 
-  update(id: number, updatePlaceDto: UpdatePlaceDto) {
-    return `This action updates a #${id} place`;
+  async update(id: string, dto: UpdatePlaceDto) {
+    this.validateId(id);
+
+    try {
+      const place = await this.placesModel.findByIdAndUpdate(
+        id,
+        { $set: dto },
+        { new: true, runValidators: true },
+      ).exec();
+
+      if (!place) {
+        throw new NotFoundException('Place not found');
+      }
+
+      return place;
+    } catch (error: any) {
+      if (error?.code === 11000) {
+        throw new ConflictException('Place slug already exists');
+      }
+      throw error;
+    }
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} place`;
+  async remove(id: string) {
+    this.validateId(id);
+
+    const place = await this.placesModel.findByIdAndDelete(id).exec();
+
+    if (!place) {
+      throw new NotFoundException('Place not found');
+    }
+
+    return {
+      success: true,
+      message: 'Place deleted successfully',
+    };
+  }
+
+  private validateId(id: string) {
+    if (!isValidObjectId(id)) {
+      throw new BadRequestException('Invalid place ID');
+    }
   }
 }
