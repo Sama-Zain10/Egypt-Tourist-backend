@@ -3,7 +3,9 @@ import { AuthUser, CurrentUser } from '../auth/decorators/current-user.decorator
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { UsersService } from './users.service.js';
+import { ApiTags } from '@nestjs/swagger';
 
+@ApiTags('User')
 @Controller('me')
 @UseGuards(JwtAuthGuard)
 export class UsersController {

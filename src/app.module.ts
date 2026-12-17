@@ -1,7 +1,6 @@
 
 import { Module } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
-import { MongooseModule } from '@nestjs/mongoose';
+import { ConfigModule } from '@nestjs/config';
 import { createObserveModule } from '@nestjs/observe';
 
 import { AppController } from './app.controller.js';
@@ -30,22 +29,15 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
 @Module({
   imports: [
     ObserveModule.forRoot({
-      appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',
-      appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
-      serviceId: 'tourism-backend',
-    }),
+  serviceId: 'tourism-backend',
+  enabled: false, // فعّليه بعدين لما تجيبي مفاتيح حقيقية (npx @nestjs/observe link)
+}),
 
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: 'config/dev.env',
     }),
 
-    MongooseModule.forRootAsync({
-      inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        uri: config.getOrThrow<string>('MONGODB_URI'),
-      }),
-    }),
 
     UsersModule,
     AuthModule,
