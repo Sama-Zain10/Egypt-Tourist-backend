@@ -1,26 +1,19 @@
-import { Injectable } from '@nestjs/common';
-import { CreateDatabaseDto } from './dto/create-database.dto.js';
-import { UpdateDatabaseDto } from './dto/update-database.dto.js';
+﻿import { Injectable } from '@nestjs/common';
+import { InjectConnection } from '@nestjs/mongoose';
+import type { Connection } from 'mongoose';
 
 @Injectable()
 export class DatabaseService {
-  create(createDatabaseDto: CreateDatabaseDto) {
-    return 'This action adds a new database';
-  }
+  constructor(@InjectConnection() private readonly connection: Connection) {}
 
-  findAll() {
-    return `This action returns all database`;
-  }
-
-  findOne(id: number) {
-    return `This action returns a #${id} database`;
-  }
-
-  update(id: number, updateDatabaseDto: UpdateDatabaseDto) {
-    return `This action updates a #${id} database`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} database`;
+  /** true لو الاتصال شغال ورد على ping */
+  async ping(): Promise<boolean> {
+    if (this.connection.readyState !== 1 || !this.connection.db) return false;
+    try {
+      await this.connection.db.admin().ping();
+      return true;
+    } catch {
+      return false;
+    }
   }
 }

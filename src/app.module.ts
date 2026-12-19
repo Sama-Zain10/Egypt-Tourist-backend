@@ -3,10 +3,8 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { createObserveModule } from '@nestjs/observe';
-
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
-
 import { UsersModule } from './users/users.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { PlacesModule } from './places/places.module.js';
@@ -24,7 +22,6 @@ import { AdminModule } from './admin/admin.module.js';
 import { VerificationModule } from './verification/verification.module.js';
 import { AuditLogsModule } from './audit-logs/audit-logs.module.js';
 import { CommonModule } from './common/common.module.js';
-import { DatabaseModule } from './database/database.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -65,7 +62,6 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     VerificationModule,
     AuditLogsModule,
     CommonModule,
-    DatabaseModule,
   ],
   controllers: [AppController],
   providers: [AppService],
