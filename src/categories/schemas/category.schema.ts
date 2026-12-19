@@ -1,9 +1,10 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument } from 'mongoose';
 
+export type CategoryDocument = HydratedDocument<Category>;
 
-@Schema({ timestamps: true, collection: 'places' })
-export class Place {
+@Schema({ timestamps: true, collection: 'categories' })
+export class Category {
   @Prop({ required: true, unique: true, trim: true, lowercase: true })
   slug: string;
 
@@ -13,19 +14,17 @@ export class Place {
   @Prop({ required: true, trim: true })
   nameEn: string;
 
-  @Prop({ required: true, min: -90, max: 90 })
-  latitude: number;
-
-  @Prop({ required: true, min: -180, max: 180 })
-  longitude: number;
+  @Prop({ trim: true })
+  icon?: string;
 
   @Prop({ default: 0, min: 0 })
   sortOrder: number;
 
   @Prop({ default: true })
   isActive: boolean;
+
+  createdAt: Date;
+  updatedAt: Date;
 }
 
-export type PlaceDocument = HydratedDocument<Place>;
-
-export const PlaceSchema = SchemaFactory.createForClass(Place);
+export const CategorySchema = SchemaFactory.createForClass(Category);

@@ -1,1 +1,28 @@
-export class CreateCategoryDto {}
+import { IsBoolean, IsInt, IsNotEmpty, IsOptional, IsString, Matches, Min } from 'class-validator';
+
+export class CreateCategoryDto {
+  @IsString()
+  @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, { message: 'slug must be lowercase letters, numbers and hyphens' })
+  slug: string;
+
+  @IsString()
+  @IsNotEmpty()
+  nameAr: string;
+
+  @IsString()
+  @IsNotEmpty()
+  nameEn: string;
+
+  @IsOptional()
+  @IsString()
+  icon?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  sortOrder?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+}

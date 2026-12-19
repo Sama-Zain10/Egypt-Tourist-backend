@@ -5,15 +5,20 @@ import { DatabaseService } from '../database/database.service.js';
 export class CommonService {
   constructor(private readonly database: DatabaseService) {}
 
+  /** liveness: العملية شغالة (من غير DB) */
+  live() {
+    return { status: 'ok', uptimeSeconds: Math.round(process.uptime()), time: new Date().toISOString() };
+  }
+
+  /** readiness: الداتابيز بترد */
   async health() {
-    const dbUp = await this.database.ping();
-    if (!dbUp) {
+    if (!(await this.database.ping())) {
       throw new ServiceUnavailableException({
-        status: 'error',
-        database: 'down',
-        time: new Date().toISOString(),
+        code: 'DB_DOWN',
+        message: 'Database is unreachable',
+        details: { database: 'down' },
       });
     }
-    return { status: 'ok', database: 'up', time: new Date().toISOString() };
+    return { ...this.live(), database: 'up' };
   }
 }
