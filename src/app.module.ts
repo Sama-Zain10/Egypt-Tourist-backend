@@ -1,5 +1,6 @@
-
+﻿
 import { Module } from '@nestjs/common';
+import { validateEnv } from './common/config/env.validation.js';
 import { ConfigModule } from '@nestjs/config';
 import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
@@ -21,6 +22,7 @@ import { AdminModule } from './admin/admin.module.js';
 import { VerificationModule } from './verification/verification.module.js';
 import { AuditLogsModule } from './audit-logs/audit-logs.module.js';
 import { CommonModule } from './common/common.module.js';
+import { DatabaseModule } from './database/database.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -28,17 +30,19 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
   imports: [
     ObserveModule.forRoot({
   serviceId: 'tourism-backend',
-  enabled: false, // فعّليه بعدين لما تجيبي مفاتيح حقيقية (npx @nestjs/observe link)
+  enabled: false, // ÙØ¹Ù‘Ù„ÙŠÙ‡ Ø¨Ø¹Ø¯ÙŠÙ† Ù„Ù…Ø§ ØªØ¬ÙŠØ¨ÙŠ Ù…ÙØ§ØªÙŠØ­ Ø­Ù‚ÙŠÙ‚ÙŠØ© (npx @nestjs/observe link)
 }),
 
     ConfigModule.forRoot({
       isGlobal: true,
+      validate: validateEnv,
       envFilePath: 'config/dev.env',
     }),
 
 
     UsersModule,
     AuthModule,
+    DatabaseModule,
     PlacesModule,
     GovernoratesModule,
     CategoriesModule,
@@ -59,3 +63,4 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
   providers: [AppService],
 })
 export class AppModule {}
+
